@@ -8,7 +8,8 @@ const {
   getMyEvents,
   getEventById,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addAttendee
 } = require("../controllers/eventController");
 
 // Create event
@@ -25,5 +26,8 @@ router.put("/:eventId", auth, updateEvent);
 
 // Delete event
 router.delete("/:eventId", auth, deleteEvent);
+
+// Adding attendees
+router.post("/:eventId/attendees", auth, addAttendee);
 
 module.exports = router;

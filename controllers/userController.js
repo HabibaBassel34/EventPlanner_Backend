@@ -3,19 +3,24 @@ const jwt = require("jsonwebtoken");
 const db = require("../db");
 
 exports.signup = (req, res) => {
-  const { username, email, password } = req.body;
+  const { username, email, password, role } = req.body;
+
+  if (!role || (role !== "Organizer" && role !== "Attendee")) {
+    return res.status(400).json({ message: "Role must be Organizer or Attendee" });
+  }
 
   const hashedPassword = bcrypt.hashSync(password, 8);
 
   db.query(
-    "INSERT INTO users (username, email, password) VALUES (?, ?, ?)",
-    [username, email, hashedPassword],
+    "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)",
+    [username, email, hashedPassword, role],
     (err) => {
       if (err) return res.status(500).json({ message: "Error creating user" });
       res.json({ message: "User registered successfully!" });
     }
   );
 };
+
 
 exports.login = (req, res) => {
   const { email, password } = req.body;
@@ -28,8 +33,12 @@ exports.login = (req, res) => {
 
     if (!valid) return res.status(401).send("Invalid password");
 
-    const token = jwt.sign({ id: user.id }, "secret_key", { expiresIn: "1h" });
+    const token = jwt.sign(
+      { id: user.id, role: user.role },   // ADD ROLE HERE
+      "secret_key",
+      { expiresIn: "1h" }
+    );
 
-    res.json({ message: "Login successful", token });
+    res.json({ message: "Login successful", token, role: user.role });
   });
 };
